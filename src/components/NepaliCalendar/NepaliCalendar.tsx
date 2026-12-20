@@ -33,8 +33,9 @@ const NepaliCalendar: React.FC<INepaliCalendarProps> = ({
   const now = new NepaliDate()
   const weekDays = locale === LOCALE_NE ? WEEKDAYS_SHORT_NE : WEEKDAYS_SHORT_EN
 
-  const [selectedYear, setSelectedYear] = useState(now.getYear())
-  const [selectedMonth, setSelectedMonth] = useState(now.getMonth())
+  const initialDate = selectedNepaliDate ?? now
+  const [selectedYear, setSelectedYear] = useState(initialDate.getYear())
+  const [selectedMonth, setSelectedMonth] = useState(initialDate.getMonth())
 
   useEffect(() => {
     if (!selectedNepaliDate) {
