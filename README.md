@@ -13,11 +13,7 @@ Nepali Datetime components for React
 npm install react-nepali-datetime
 ```
 
-or
-
-```bash
-yarn add react-nepali-datetime
-```
+With Yarn or Bun, use `yarn add react-nepali-datetime` or `bun add react-nepali-datetime`.
 
 ## Usage
 

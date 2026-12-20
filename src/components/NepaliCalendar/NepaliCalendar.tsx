@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import NepaliDate from 'nepali-datetime'
 
 import YearSelector from '../core/YearMonthSelector/YearSelector'
@@ -13,7 +13,7 @@ import {
 } from '../../constants'
 import { getCalendarTableArray, ICalendarDate } from '../../utils/calendar'
 import classNames from '../../utils/classNames'
-import type { Locale } from '../../types'
+import type { Locale } from '../../types.js'
 
 import styles from './NepaliCalendar.module.scss'
 import { nepaliNumber } from '../../utils/nepaliNumber'

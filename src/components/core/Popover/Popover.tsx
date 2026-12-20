@@ -1,7 +1,7 @@
 /*
  * Inspired from antd Popover (https://ant.design/components/popover)
  */
-import { useRef } from 'react'
+import React, { useRef } from 'react'
 import PopoverContent from './PopoverContent'
 import classNames from '../../../utils/classNames'
 

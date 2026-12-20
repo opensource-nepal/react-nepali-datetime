@@ -6,10 +6,12 @@ import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    react(),
+    // Use the host's React for JSX, including the UMD build's React global.
+    react({ jsxRuntime: 'classic' }),
     dts({
       tsconfigPath: './tsconfig.app.json',
       outDir: 'dist/types',
+      copyDtsFiles: true,
     }),
     cssInjectedByJsPlugin(),
   ],
@@ -20,11 +22,13 @@ export default defineConfig({
     lib: {
       entry: 'src/index.ts',
       name: 'react-nepali-datetime',
-      fileName: format => `index.${format}.js`,
+      formats: ['es', 'cjs', 'umd'],
+      fileName: format => (format === 'cjs' ? 'index.cjs' : `index.${format}.js`),
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'nepali-datetime'],
       output: {
+        interop: 'auto',
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
