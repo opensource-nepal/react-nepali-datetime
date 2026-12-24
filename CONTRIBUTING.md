@@ -62,6 +62,20 @@ To set up the project on your local machine, follow these steps:
 
 5. **Start contributing** by making the necessary changes to the codebase.
 
+### Checking Bun compatibility
+
+CI also runs the component tests in Nepal time with the latest stable
+[Bun](https://bun.sh/). To reproduce that job in a clean checkout:
+
+```bash
+bun install --frozen-lockfile --no-save --ignore-scripts
+bun --bun run build
+TZ=Asia/Kathmandu bun --bun run test
+```
+
+This uses `package-lock.json` and skips the npm `prepare` hook. The `--bun`
+flag runs the build tools and Vitest with Bun.
+
 ## Pull Requests
 
 We welcome and appreciate pull requests from the community. To contribute:
