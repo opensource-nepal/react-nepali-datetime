@@ -1,3 +1,4 @@
+import React from 'react'
 import styles from './YearMonthSelector.module.scss'
 import {
   DEFAULT_LOCALE,

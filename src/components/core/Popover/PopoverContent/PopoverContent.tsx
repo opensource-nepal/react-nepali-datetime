@@ -7,7 +7,7 @@ const WINDOW_HEIGHT_THRESHOLD = 150
 
 interface IPopoverContentProps {
   children: React.ReactNode
-  popoverChildRef?: React.RefObject<HTMLInputElement>
+  popoverChildRef?: React.RefObject<HTMLDivElement | null>
   onOutsideClick?: () => void
   onMouseDown?: (event: React.MouseEvent) => void
   onMouseEnter?: (event: React.MouseEvent) => void

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import NepaliDate from 'nepali-datetime'
 
 import YearSelector from '../core/YearMonthSelector/YearSelector'
@@ -13,7 +13,7 @@ import {
 } from '../../constants'
 import { getCalendarTableArray, ICalendarDate } from '../../utils/calendar'
 import classNames from '../../utils/classNames'
-import type { Locale } from '../../types'
+import type { Locale } from '../../types.js'
 
 import styles from './NepaliCalendar.module.scss'
 import { nepaliNumber } from '../../utils/nepaliNumber'
@@ -33,8 +33,9 @@ const NepaliCalendar: React.FC<INepaliCalendarProps> = ({
   const now = new NepaliDate()
   const weekDays = locale === LOCALE_NE ? WEEKDAYS_SHORT_NE : WEEKDAYS_SHORT_EN
 
-  const [selectedYear, setSelectedYear] = useState(now.getYear())
-  const [selectedMonth, setSelectedMonth] = useState(now.getMonth())
+  const initialDate = selectedNepaliDate ?? now
+  const [selectedYear, setSelectedYear] = useState(initialDate.getYear())
+  const [selectedMonth, setSelectedMonth] = useState(initialDate.getMonth())
 
   useEffect(() => {
     if (!selectedNepaliDate) {

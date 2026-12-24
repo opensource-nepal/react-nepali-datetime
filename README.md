@@ -9,17 +9,18 @@ Nepali Datetime components for React
 
 ## Installation
 
+Use matching versions of `react` and `react-dom` (React 18 or 19).
+
 ```bash
 npm install react-nepali-datetime
 ```
 
-or
-
-```bash
-yarn add react-nepali-datetime
-```
+With Yarn or Bun, use `yarn add react-nepali-datetime` or `bun add react-nepali-datetime`.
 
 ## Usage
+
+Both components are client components. In a React Server Components app, put
+event handlers such as `onDateSelect` in a client component.
 
 ```jsx
 import { NepaliDatePicker } from 'react-nepali-datetime'
