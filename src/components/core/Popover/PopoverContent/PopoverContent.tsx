@@ -7,8 +7,8 @@ const VIEWPORT_MARGIN = 8
 
 interface IPopoverContentProps {
   children: React.ReactNode
-  popoverChildRef: React.RefObject<HTMLDivElement | null>
-  onOutsideClick: () => void
+  popoverChildRef?: React.RefObject<HTMLDivElement | null>
+  onOutsideClick?: () => void
   onMouseDown?: (event: React.MouseEvent) => void
   onBlur?: (event: React.FocusEvent) => void
 }
@@ -23,7 +23,7 @@ const PopoverContent: React.FC<IPopoverContentProps> = ({
   const popupRef = useRef<HTMLDivElement | null>(null)
 
   useLayoutEffect(() => {
-    const anchor = popoverChildRef.current
+    const anchor = popoverChildRef?.current
     const popup = popupRef.current
     if (!anchor || !popup) {
       return
@@ -71,10 +71,10 @@ const PopoverContent: React.FC<IPopoverContentProps> = ({
   const closeIfOutside = useCallback(
     (target: Node | null) => {
       if (
-        !popoverChildRef.current?.contains(target) &&
+        !popoverChildRef?.current?.contains(target) &&
         !popupRef.current?.contains(target)
       ) {
-        onOutsideClick()
+        onOutsideClick?.()
       }
     },
     [popoverChildRef, onOutsideClick]

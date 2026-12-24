@@ -7,23 +7,34 @@ import { NepaliDatePicker } from '../src'
 afterEach(cleanup)
 
 describe('NepaliDatePicker', () => {
-  it('closes the calendar when the field becomes disabled', async () => {
-    const user = userEvent.setup()
-    const onDateSelect = vi.fn()
-    const { rerender } = render(<NepaliDatePicker onDateSelect={onDateSelect} />)
-    const input = screen.getByRole('combobox')
-    await user.click(input)
-    await user.keyboard('{ArrowDown}')
-    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+  it.each(['default', 'custom'])(
+    'closes the calendar when the %s input becomes disabled',
+    async kind => {
+      const user = userEvent.setup()
+      const onDateSelect = vi.fn()
+      const picker = (disabled: boolean) => {
+        const props =
+          kind === 'custom'
+            ? { inputElement: <input disabled={disabled} /> }
+            : { disabled }
+        return <NepaliDatePicker {...props} onDateSelect={onDateSelect} />
+      }
+      const { rerender } = render(picker(false))
+      const input = screen.getByRole<HTMLInputElement>('combobox')
+      await user.click(input)
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
 
-    rerender(<NepaliDatePicker disabled onDateSelect={onDateSelect} />)
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(input.getAttribute('aria-expanded')).toBe('false')
-    await user.click(input)
-    rerender(<NepaliDatePicker onDateSelect={onDateSelect} />)
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(onDateSelect).not.toHaveBeenCalled()
-  })
+      rerender(picker(true))
+      expect(input.disabled).toBe(true)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      await user.click(input)
+      rerender(picker(false))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(onDateSelect).not.toHaveBeenCalled()
+    }
+  )
 
   it('keeps the calendar open while changing year and month, then selects 32 Jestha', async () => {
     const user = userEvent.setup()

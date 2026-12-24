@@ -30,7 +30,8 @@ const NepaliDatePicker: React.FC<INepaliDatePickerProps> = ({
   const movingToCalendar = useRef(false)
 
   // The calendar may have focus when a form disables its date field.
-  if (popup && (rest.disabled ?? inputElement?.props.disabled)) {
+  const custom: React.InputHTMLAttributes<HTMLInputElement> = inputElement?.props ?? {}
+  if (popup && (rest.disabled ?? custom.disabled)) {
     setPopup(null)
   }
 
