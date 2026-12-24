@@ -1,6 +1,8 @@
 .popoverContent {
   position: absolute;
-  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  overflow-y: auto;
   padding: 16px;
   background-color: #fff;
   color: #444;

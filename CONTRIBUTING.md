@@ -8,8 +8,8 @@ Please take a moment to review the following guidelines before getting started.
 
 Before contributing, ensure that you have the following:
 
-- **Node.js v18 or higher** installed. Download it from the [official Node.js website](https://nodejs.org/)
-  or use `nvm` to manage multiple Node.js versions.
+- **Node.js** (latest 22, 24 or 26 for tests). Download it from the [official Node.js website](https://nodejs.org/)
+  or use `nvm` to manage multiple Node.js versions. CI also checks builds on Node 18 and 20.
 - **npm** installed (comes with Node.js).
 
 ## Getting Started
@@ -44,6 +44,19 @@ To set up the project on your local machine, follow these steps:
      npm run lint
      ```
 
+   - Run the component tests with Vitest:
+
+     ```bash
+     npm test
+     ```
+
+     Use `npm run coverage` to run the same tests with coverage for all library
+     files, including files the tests never import. Open `coverage/index.html`
+     to see uncovered lines. The demo app is excluded.
+
+     CI tests the latest React 19 on Node 24 and React 18 on Node 22. Node 26
+     and Bun test the version in `package-lock.json`. All builds use the lockfile.
+
    - Build the project for production:
 
      ```bash
@@ -51,6 +64,20 @@ To set up the project on your local machine, follow these steps:
      ```
 
 5. **Start contributing** by making the necessary changes to the codebase.
+
+### Checking Bun compatibility
+
+CI also runs the component tests in Nepal time with the latest stable
+[Bun](https://bun.sh/). To reproduce that job in a clean checkout:
+
+```bash
+bun install --frozen-lockfile --no-save --ignore-scripts
+bun --bun run build
+TZ=Asia/Kathmandu bun --bun run test
+```
+
+This uses `package-lock.json` and skips the npm `prepare` hook. The `--bun`
+flag runs the build tools and Vitest with Bun.
 
 ## Pull Requests
 

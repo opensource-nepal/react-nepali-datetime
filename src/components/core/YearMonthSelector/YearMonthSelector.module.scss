@@ -8,10 +8,6 @@
   scrollbar-color: #2096f5;
 }
 
-.selector:focus {
-  outline: none;
-}
-
 .selector::-webkit-scrollbar {
   width: 6px;
 }
@@ -23,4 +19,10 @@
 
 .selector::-webkit-scrollbar-track {
   border-radius: 4px;
+}
+
+@media (max-width: 360px) {
+  .selector {
+    padding-inline: 4px;
+  }
 }

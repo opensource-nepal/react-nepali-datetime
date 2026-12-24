@@ -12,7 +12,6 @@ interface IPopoverProps {
   className?: string
   onOpenChange?: (newOpen: boolean) => void
   onContentMouseDown?: (event: React.MouseEvent) => void
-  onContentMouseEnter?: (event: React.MouseEvent) => void
   onContentBlur?: (event: React.FocusEvent) => void
 }
 
@@ -23,10 +22,9 @@ const Popover: React.FC<IPopoverProps> = ({
   className,
   onOpenChange,
   onContentMouseDown,
-  onContentMouseEnter,
   onContentBlur,
 }) => {
-  const popoverChildRef = useRef<HTMLInputElement | null>(null)
+  const popoverChildRef = useRef<HTMLDivElement>(null)
 
   const setOpenValue = (openValue: boolean) => onOpenChange?.(openValue)
 
@@ -48,7 +46,6 @@ const Popover: React.FC<IPopoverProps> = ({
           onOutsideClick={() => setOpenValue(false)}
           popoverChildRef={popoverChildRef}
           onMouseDown={onContentMouseDown}
-          onMouseEnter={onContentMouseEnter}
           onBlur={onContentBlur}
         >
           {content}

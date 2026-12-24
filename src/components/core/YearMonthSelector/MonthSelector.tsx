@@ -22,10 +22,10 @@ const MonthSelector: React.FC<IMonthSelectionProps> = ({
   locale = DEFAULT_LOCALE,
 }) => (
   <select
+    aria-label={locale === LOCALE_NE ? 'महिना' : 'Month'}
     value={selectedMonth}
     onChange={e => onMonthChange && onMonthChange(Number(e.target.value))}
     className={styles.selector}
-    tabIndex={-1}
   >
     {getNepaliMonths(locale).map((month, monthIndex) => (
       <option key={month} value={monthIndex}>

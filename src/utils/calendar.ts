@@ -18,6 +18,38 @@ const getMonthData = (year: number, month: number) => {
   }
 }
 
+export const shiftMonth = (year: number, month: number, offset: number) => {
+  const index = year * 12 + month + offset
+  return { year: Math.floor(index / 12), month: index % 12 }
+}
+
+// A day or week step can cross one month boundary. Page navigation instead
+// keeps the day of the month, clamping it when the new month is shorter.
+export const moveCalendarFocus = (
+  year: number,
+  month: number,
+  day: number,
+  offset: number,
+  unit: 'days' | 'months'
+) => {
+  const days = NepaliDate.getDaysOfMonth(year, month)
+  const date = unit === 'days' ? day + offset : day
+  if (unit === 'days' && date >= 1 && date <= days) {
+    return { year, month, date }
+  }
+
+  const step = unit === 'months' ? offset : Math.sign(offset)
+  const target = shiftMonth(year, month, step)
+  const targetDays = getMonthData(target.year, target.month)
+  if (!targetDays) {
+    return null
+  }
+  if (unit === 'months') {
+    return { ...target, date: Math.min(day, targetDays) }
+  }
+  return { ...target, date: date < 1 ? targetDays + date : date - days }
+}
+
 export const getCalendarTableArray = (year: number, month: number): ICalendarDate[] => {
   const currentMonthDays = getMonthData(year, month)
   if (!currentMonthDays) {

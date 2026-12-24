@@ -1,16 +1,15 @@
-import React, { useState, useRef, useLayoutEffect, useCallback } from 'react'
+import React, { useRef, useLayoutEffect, useCallback } from 'react'
 
 import styles from './PopoverContent.module.scss'
 import classNames from '../../../../utils/classNames'
 
-const WINDOW_HEIGHT_THRESHOLD = 150
+const VIEWPORT_MARGIN = 8
 
 interface IPopoverContentProps {
   children: React.ReactNode
-  popoverChildRef?: React.RefObject<HTMLInputElement>
+  popoverChildRef?: React.RefObject<HTMLDivElement | null>
   onOutsideClick?: () => void
   onMouseDown?: (event: React.MouseEvent) => void
-  onMouseEnter?: (event: React.MouseEvent) => void
   onBlur?: (event: React.FocusEvent) => void
 }
 
@@ -19,80 +18,84 @@ const PopoverContent: React.FC<IPopoverContentProps> = ({
   children,
   onOutsideClick,
   onMouseDown,
-  onMouseEnter,
   onBlur,
 }) => {
   const popupRef = useRef<HTMLDivElement | null>(null)
-  const [popupStyles, setPopupStyles] = useState<React.CSSProperties>()
 
-  const updatePopupPosition = useCallback(() => {
-    const popupChild = popoverChildRef?.current
-    if (!popupChild) {
-      setPopupStyles({})
+  useLayoutEffect(() => {
+    const anchor = popoverChildRef?.current
+    const popup = popupRef.current
+    if (!anchor || !popup) {
       return
     }
 
-    const { bottom, height } = popupChild.getBoundingClientRect()
-    const shouldPlaceAbove = bottom + WINDOW_HEIGHT_THRESHOLD > window.innerHeight
+    const viewport = window.visualViewport
+    const placePopup = () => {
+      const { top, left, bottom } = anchor.getBoundingClientRect()
+      const x = viewport?.offsetLeft ?? 0
+      const y = viewport?.offsetTop ?? 0
+      const width = viewport?.width ?? window.innerWidth
+      const height = viewport?.height ?? window.innerHeight
+      // Pinch zoom can make the visible area narrower than 100vw.
+      popup.style.maxWidth = `${Math.max(0, width - 2 * VIEWPORT_MARGIN)}px`
+      const above = top - y - VIEWPORT_MARGIN
+      const below = y + height - bottom - VIEWPORT_MARGIN
+      const openAbove = popup.scrollHeight > below && above > below
 
-    setPopupStyles(shouldPlaceAbove ? { bottom: height } : { top: height })
+      const rightLimit = x + width - VIEWPORT_MARGIN - popup.offsetWidth
+      const popupLeft = Math.max(x + VIEWPORT_MARGIN, Math.min(left, rightLimit))
+      popup.style.left = `${popupLeft - left}px`
+      popup.style.top = openAbove ? 'auto' : '100%'
+      popup.style.bottom = openAbove ? '100%' : 'auto'
+      popup.style.maxHeight = `${Math.max(0, openAbove ? above : below)}px`
+    }
+
+    placePopup()
+    // The number of weeks can change when browsing between months.
+    const observer = window.ResizeObserver ? new ResizeObserver(placePopup) : null
+    observer?.observe(anchor)
+    observer?.observe(popup.firstElementChild ?? popup)
+    window.addEventListener('resize', placePopup)
+    window.addEventListener('scroll', placePopup, true)
+    viewport?.addEventListener('resize', placePopup)
+    viewport?.addEventListener('scroll', placePopup)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', placePopup)
+      window.removeEventListener('scroll', placePopup, true)
+      viewport?.removeEventListener('resize', placePopup)
+      viewport?.removeEventListener('scroll', placePopup)
+    }
   }, [popoverChildRef])
 
-  const handleOutsideClick = useCallback(
-    // Handle if user clicks outside the Popover elements (Popover Children and Popover Content).
-    (event: MouseEvent) => {
-      if (!onOutsideClick) {
-        return
-      }
-
-      const target = event.target as Node
+  const closeIfOutside = useCallback(
+    (target: Node | null) => {
       if (
         !popoverChildRef?.current?.contains(target) &&
         !popupRef.current?.contains(target)
       ) {
-        onOutsideClick()
+        onOutsideClick?.()
       }
     },
     [popoverChildRef, onOutsideClick]
   )
 
-  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    // Handle if user changes the focus from Popover elements (Popover Children and Popover Content).
-
-    // blur event
-    onBlur?.(event)
-
-    if (!onOutsideClick) {
-      return
-    }
-
-    const relatedTarget = event.relatedTarget as Node
-    if (
-      !popupRef?.current?.contains(relatedTarget) &&
-      !popoverChildRef?.current?.contains(relatedTarget)
-    ) {
-      onOutsideClick()
-    }
-  }
-
   useLayoutEffect(() => {
-    updatePopupPosition()
+    const handleOutsideClick = (event: MouseEvent) =>
+      closeIfOutside(event.target as Node)
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
-  }, [handleOutsideClick, updatePopupPosition])
-
-  if (!popupStyles) {
-    return null
-  }
+  }, [closeIfOutside])
 
   return (
     <div
       className={classNames('ndt-popover-content', styles.popoverContent)}
       ref={popupRef}
-      style={popupStyles}
       onMouseDown={onMouseDown}
-      onMouseEnter={onMouseEnter}
-      onBlur={handleBlur}
+      onBlur={event => {
+        onBlur?.(event)
+        closeIfOutside(event.relatedTarget)
+      }}
       tabIndex={-1}
     >
       {children}
