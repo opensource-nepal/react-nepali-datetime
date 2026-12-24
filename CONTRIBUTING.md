@@ -54,6 +54,9 @@ To set up the project on your local machine, follow these steps:
      files, including files the tests never import. Open `coverage/index.html`
      to see uncovered lines. The demo app is excluded.
 
+     CI tests the latest React 19 on Node 24 and React 18 on Node 22. Node 26
+     and Bun test the version in `package-lock.json`. All builds use the lockfile.
+
    - Build the project for production:
 
      ```bash
