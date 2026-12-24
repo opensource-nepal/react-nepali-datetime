@@ -28,10 +28,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "vitest run",
-    "coverage": "vitest run --coverage",
     "lint": "eslint .",
     "lint-fix": "eslint . --fix",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "preview": "vite preview",
     "prepare": "husky && npm run build",
     "build:demo": "vite build --config vite-demo.config.ts"
