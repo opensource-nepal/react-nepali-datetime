@@ -8,8 +8,8 @@ Please take a moment to review the following guidelines before getting started.
 
 Before contributing, ensure that you have the following:
 
-- **Node.js v18 or higher** installed. Download it from the [official Node.js website](https://nodejs.org/)
-  or use `nvm` to manage multiple Node.js versions.
+- **Node.js** (latest 22, 24 or 26 for tests). Download it from the [official Node.js website](https://nodejs.org/)
+  or use `nvm` to manage multiple Node.js versions. CI also checks builds on Node 18 and 20.
 - **npm** installed (comes with Node.js).
 
 ## Getting Started
@@ -43,6 +43,16 @@ To set up the project on your local machine, follow these steps:
      ```bash
      npm run lint
      ```
+
+   - Run the component tests with Vitest:
+
+     ```bash
+     npm test
+     ```
+
+     Use `npm run coverage` to run the same tests with coverage for all library
+     files, including files the tests never import. Open `coverage/index.html`
+     to see uncovered lines. The demo app is excluded.
 
    - Build the project for production:
 
