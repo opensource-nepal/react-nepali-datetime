@@ -24,7 +24,7 @@ const Popover: React.FC<IPopoverProps> = ({
   onContentMouseDown,
   onContentBlur,
 }) => {
-  const popoverChildRef = useRef<HTMLInputElement | null>(null)
+  const popoverChildRef = useRef<HTMLDivElement>(null)
 
   const setOpenValue = (openValue: boolean) => onOpenChange?.(openValue)
 
