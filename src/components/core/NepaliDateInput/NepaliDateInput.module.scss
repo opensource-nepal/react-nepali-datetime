@@ -5,14 +5,20 @@
   border-radius: 5px;
   border-width: 1px;
   border-style: solid;
-  outline: 0;
   box-sizing: border-box;
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
 }
 
+.nepaliDateInput:focus-visible {
+  outline: 2px solid #1067ad;
+  outline-color: light-dark(#1067ad, #85caff);
+  outline-offset: 1px;
+}
+
 .nepaliDateInputError {
-  color: #fb4141;
+  color: #bc2020;
+  color: light-dark(#bc2020, #ffacac);
 
   input {
     color: inherit;

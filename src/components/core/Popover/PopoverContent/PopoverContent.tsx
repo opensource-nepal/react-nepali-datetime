@@ -10,7 +10,6 @@ interface IPopoverContentProps {
   popoverChildRef?: React.RefObject<HTMLInputElement>
   onOutsideClick?: () => void
   onMouseDown?: (event: React.MouseEvent) => void
-  onMouseEnter?: (event: React.MouseEvent) => void
   onBlur?: (event: React.FocusEvent) => void
 }
 
@@ -19,7 +18,6 @@ const PopoverContent: React.FC<IPopoverContentProps> = ({
   children,
   onOutsideClick,
   onMouseDown,
-  onMouseEnter,
   onBlur,
 }) => {
   const popupRef = useRef<HTMLDivElement | null>(null)
@@ -91,7 +89,6 @@ const PopoverContent: React.FC<IPopoverContentProps> = ({
       ref={popupRef}
       style={popupStyles}
       onMouseDown={onMouseDown}
-      onMouseEnter={onMouseEnter}
       onBlur={handleBlur}
       tabIndex={-1}
     >

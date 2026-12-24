@@ -1,4 +1,4 @@
-import React, { useState, ReactElement, useEffect, useRef, useCallback } from 'react'
+import React, { useState, ReactElement, useRef } from 'react'
 import NepaliCalendar from '../NepaliCalendar'
 import Popover from '../core/Popover'
 import NepaliDate from 'nepali-datetime'
@@ -24,115 +24,140 @@ const NepaliDatePicker: React.FC<INepaliDatePickerProps> = ({
   locale = DEFAULT_LOCALE,
   ...rest
 }) => {
-  const [isPopoverVisible, setIsPopoverVisible] = useState(false)
-  const [inputValue, setInputValue] = useState(value)
-  const [nepaliDate, setNepaliDate] = useState<NepaliDate | null>()
+  const dialogId = React.useId()
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  const [popup, setPopup] = useState<'open' | 'keyboard' | null>(null)
+  const movingToCalendar = useRef(false)
 
-  const isCalendarClicked = useRef<boolean>(false)
-
-  const hasInputValueError = Boolean(inputValue && !nepaliDate)
-
-  /**
-   * Reformats the `inputValue` based on the current `nepaliDate`.
-   * This function is triggered when the date input loses focus or when the user hovers
-   * on the calendar.
-   *
-   * Purpose:
-   * Case 1: The user enters random text that is not a valid date.
-   * If the input contains an invalid date, the value should be cleared to prevent form
-   * submission in cases where the field is required. To notify the user of the invalid
-   * input, the text is displayed in red.
-   *
-   * Case 2: The date format is YYYY-MM-DD, but the user types '2081-4-9'.
-   * While '2081-4-9' is correctly parsed by `NepaliDate` into the NepaliDate object
-   * `2081-04-09`, it does not match the expected format. To ensure consistency, the
-   * date is reformatted into the specified format.
-   */
-  const reformatInputValue = useCallback(() => {
-    if (hasInputValueError) {
-      // Case 1
-      setInputValue('')
-      onDateSelect?.('', null)
-      return
-    }
-
-    if (nepaliDate) {
-      // Case 2
-      const formattedValue = formatNepaliDate(nepaliDate, format, locale)
-      setInputValue(formattedValue)
-      onDateSelect?.(formattedValue, nepaliDate)
-    }
-  }, [format, hasInputValueError, locale, nepaliDate, onDateSelect])
-
-  useEffect(() => {
-    setInputValue(value)
-    setNepaliDate(getNepaliDateOrNull(value, format, locale))
-  }, [value, locale, format])
-
-  const handleDateSelect = (npDate: NepaliDate) => {
-    const formattedValue = formatNepaliDate(npDate, format, locale)
-    setInputValue(formattedValue)
-    setNepaliDate(npDate)
-    onDateSelect?.(formattedValue, npDate)
-    setIsPopoverVisible(false)
+  // The calendar may have focus when a form disables its date field.
+  if (popup && (rest.disabled ?? inputElement?.props.disabled)) {
+    setPopup(null)
   }
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const dateValue = e.target.value
-    const npDate = getNepaliDateOrNull(dateValue, format, locale)
-    setInputValue(dateValue)
-    setNepaliDate(npDate)
-    if (npDate) {
-      // call onDateSelect if user inputs the valid date
-      onDateSelect?.(dateValue, npDate)
+  const initialInput = () => ({
+    sourceValue: value,
+    format,
+    locale,
+    text: value,
+    date: getNepaliDateOrNull(value, format, locale),
+  })
+  const [input, setInput] = useState(initialInput)
+  // Keep partial edits until the parent changes the value or its interpretation.
+  // Reset before committing the DOM so the form never reads the previous value.
+  if (
+    input.sourceValue !== value ||
+    input.format !== format ||
+    input.locale !== locale
+  ) {
+    setInput(initialInput())
+  }
+
+  const updateInput = (text: string, date: NepaliDate | null) => {
+    setInput({ ...input, text, date })
+    if (date || text === '') {
+      onDateSelect?.(text, date)
     }
+  }
+
+  const dismissCalendar = () => {
+    if (popup === 'keyboard') {
+      inputRef.current?.focus()
+    }
+    setPopup(null)
+  }
+
+  // Normalize short dates and clear invalid text for native required validation.
+  // Enter and blur can both run, so only report a change once.
+  const reformatInputValue = () => {
+    const formattedValue = input.date
+      ? formatNepaliDate(input.date, format, locale)
+      : ''
+    if (formattedValue !== input.text) {
+      updateInput(formattedValue, input.date)
+    }
+  }
+
+  const handleDateSelect = (npDate: NepaliDate) => {
+    updateInput(formatNepaliDate(npDate, format, locale), npDate)
+    dismissCalendar()
+  }
+
+  const handleInputChange = (dateValue: string) => {
+    updateInput(dateValue, getNepaliDateOrNull(dateValue, format, locale))
   }
 
   const handleInputComplete = () => {
-    if (isCalendarClicked.current) {
-      // This function is triggered when the input loses focus.
-      // But, if the calendar was clicked, the input loses the focus too, but the user
-      // is still interacting with the NepaliDatePicker. Therefore, 'isCalendarClicked'
-      // flag is set to true when the calendar is clicked, preventing the calendar from
-      // closing on a focusout event of input.
-      isCalendarClicked.current = false
+    if (movingToCalendar.current) {
+      movingToCalendar.current = false
       return
     }
 
     reformatInputValue()
-    setIsPopoverVisible(false)
+    setPopup(null)
   }
 
   return (
     <Popover
       className={classNames('ndt-date-picker')}
-      open={isPopoverVisible}
-      onOpenChange={newOpen => setIsPopoverVisible(newOpen)}
+      open={popup !== null}
+      onOpenChange={open => {
+        if (!open) {
+          reformatInputValue()
+        }
+        setPopup(open ? 'open' : null)
+      }}
       onContentMouseDown={() => {
-        // NepaliDateInput onComplete (blur) will use the value of isCalendarClicked (ref handleInputComplete)
-        isCalendarClicked.current = true
+        movingToCalendar.current = true
       }}
       onContentBlur={() => {
-        // reset isCalendarClicked if the user leaving the calendar
-        isCalendarClicked.current = false
+        movingToCalendar.current = false
       }}
-      onContentMouseEnter={() => reformatInputValue()}
       content={
-        <NepaliCalendar
-          locale={locale}
-          selectedNepaliDate={nepaliDate}
-          onDateSelect={handleDateSelect}
-        />
+        <div
+          id={dialogId}
+          role="dialog"
+          lang={locale}
+          aria-label={locale === 'ne' ? 'मिति छान्नुहोस्' : 'Choose a date'}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && !event.defaultPrevented) {
+              event.preventDefault()
+              event.stopPropagation()
+              inputRef.current?.focus()
+              setPopup(null)
+            }
+          }}
+        >
+          <NepaliCalendar
+            autoFocus={popup === 'keyboard'}
+            locale={locale}
+            selectedNepaliDate={input.date}
+            onDateSelect={handleDateSelect}
+          />
+        </div>
       }
     >
       <NepaliDateInput
-        value={inputValue}
-        inputElement={inputElement}
-        hasError={hasInputValueError}
-        onChange={handleInputChange}
-        onComplete={handleInputComplete}
-        onFocus={() => setIsPopoverVisible(true)}
         {...rest}
+        role="combobox"
+        aria-haspopup="dialog"
+        aria-expanded={popup !== null}
+        aria-controls={popup ? dialogId : undefined}
+        aria-keyshortcuts="ArrowDown"
+        value={input.text}
+        inputElement={inputElement}
+        hasError={Boolean(input.text && !input.date)}
+        onValueChange={handleInputChange}
+        onComplete={handleInputComplete}
+        onOpen={element => {
+          inputRef.current = element
+          movingToCalendar.current = false
+          setPopup('open')
+        }}
+        onNavigate={() => {
+          movingToCalendar.current = true
+          setPopup('keyboard')
+        }}
+        onDismiss={dismissCalendar}
       />
     </Popover>
   )
